@@ -10,7 +10,7 @@ On to the software driver set-up. There are several options available for macOS.
 
 ### Getting It Done with Relative Ease
 
-I suggest taking the [*Homebrew*](https://brew.sh/) route.  Three steps starting from Homebrew install and finishing with a pip install. Along the way you may need to install/upgrade macOS `Xcode` and need accept `xcodebuild`
+I suggest taking the [*Homebrew*](https://brew.sh/) route.  Three steps starting from Homebrew install and finishing with a `pip` install. Along the way you may need to install/upgrade macOS `Xcode` and need to accept `xcodebuild`, e.g.
 
 ```bash
 Error: You have not agreed to the Xcode license. Please resolve this by running:
@@ -93,7 +93,7 @@ __________________________________________
 
 ### Setting Up a GUI Receiver App (optional)
 
-After setting up the drivers, you optionally can install an SDR receiver application known as [GQRX](http://www.rtl-sdr.com/installing-gqrx-on-osx-el-capitan/). See for example (http://www.rtl-sdr.com/installing-gqrx-on-osx-el-capitan/). Screen-shot of the application running on macOS is shown below. If you purchase your own dongle feel free to start playing with this app before the tutorial.
+After setting up the drivers, you optionally can install an SDR receiver application known as [GQRX](http://gqrx.dk) (similar to [SDR#](http://airspy.com/) for Windows). See for example (http://www.rtl-sdr.com/installing-gqrx-on-osx-el-capitan/). Below is a screen-shot of the application running on macOS. If you purchase your own dongle feel free to start playing with this app before the tutorial. In the tutorial you will be working with the signal samples output from the device 
 
 ![Gqrx_screenshot](images/Gqrx_screenshot.png)
 
@@ -101,8 +101,48 @@ After setting up the drivers, you optionally can install an SDR receiver applica
 
 Audio I/O is another avenue for hardware interfacing between your PC and the signal processing capabilities of Python. Pure audio I/O is of interest unto itself, but you can also thing of streaming audio out of your PC as the back-end to streaming radio signals in via the RTL-SDR. The intent of the tutorial is to focus on processing signal captures made from the RTL-SDR. Setting up a real-time stream from the radio input the audio output is the ultimate challenge, and something that I have been contemplating, but do not have a polished solution for just yet. The speed limitations of Python means that the Python code that sits between the input and output be very lean and efficient, and requires the use of call-backs and buffer management.
 
-To get started with analog I/O I like *Pyaudio*, which provides Python bindings to the well established cross-platform C/C++ library [PortAudio](http://www.portaudio.com/). PortAudio is used in many of the RTL-SDR apps that you can read about on the Web. For macOS follow the instructions found on the [Pyaudio project Web Site](https://people.csail.mit.edu/hubert/pyaudio/). This install will again rely upon Homebrew and in the end `pip install pyaudio`.
+To get started with analog I/O I like *Pyaudio*, which provides Python bindings to the well established cross-platform C/C++ library [PortAudio](http://www.portaudio.com/). PortAudio is used in many of the RTL-SDR apps that you can read about on the Web. For macOS follow the instructions found on the [Pyaudio project Web Site](https://people.csail.mit.edu/hubert/pyaudio/), which is summaried in two steps: `brew install portaudio`, then `pip install pyaudio`.
 
-### Installation Details
+### Test the Installation
 
-TBD
+Play a wave file using a callback function:
+
+```python
+"""PyAudio Example: Play a wave file (callback version)"""
+
+import pyaudio
+import wave
+import time
+import sys
+
+if len(sys.argv) < 2:
+    print("Plays a wave file.\n\nUsage: %s filename.wav" % sys.argv[0])
+    sys.exit(-1)
+
+wf = wave.open(sys.argv[1], 'rb')
+
+p = pyaudio.PyAudio()
+
+def callback(in_data, frame_count, time_info, status):
+    data = wf.readframes(frame_count)
+    return (data, pyaudio.paContinue)
+
+stream = p.open(format=p.get_format_from_width(wf.getsampwidth()),
+                channels=wf.getnchannels(),
+                rate=wf.getframerate(),
+                output=True,
+                stream_callback=callback)
+
+stream.start_stream()
+
+while stream.is_active():
+    time.sleep(0.1)
+
+stream.stop_stream()
+stream.close()
+wf.close()
+
+p.terminate()
+```
+
+You should hear the file playing through your speakers or headphones.
