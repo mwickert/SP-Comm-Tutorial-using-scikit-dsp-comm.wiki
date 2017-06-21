@@ -1,7 +1,9 @@
 # macOS Setup Information
 This page will explain how to configure macOS for the RTL-SDR dongle and Pyaudio for real-time DSP using internal and external audio devices. 
 ## RTL-SDR
-The device you are configuring is the TV tuner USB dongle known as the [RTL-SDR](http://www.nooelec.com/store/sdr/sdr-receivers/nesdr-mini-rtl2832-r820t.html), which as this link shows can be purchased for under $20. During the tutorial a number of these dongles will be available hands-on experiment with signal capture and processing the signals into playback information, e.g., music, speech, and data bits. Not required, but encouraged for the hardware tinkerer, is to purchase your own dongle. 
+The device you are configuring is the TV tuner USB dongle known as the [RTL-SDR](http://www.nooelec.com/store/sdr/sdr-receivers/nesdr-mini-rtl2832-r820t.html), which as this link shows can be purchased for under $20. During the tutorial a number of these dongles will be available for hands-on experimenting with signal capture and processing the signals into playback information, e.g., music, speech, and data bits. Not required, but encouraged for the hardware tinkerer, is to purchase your own dongle from the above link.
+
+### Background 
 
 On to the software driver set-up. There are several options available for macOS. A nice overview to consider is found at [UC Berkeley](https://inst.eecs.berkeley.edu/~ee123/fa12/rtl_sdr.html). From this link you will find macOS set-up details, but this will likely not work without some additional work. See for example (https://superuser.com/questions/970604/rtl-sdr-on-mac-os-x) and other threads. An easy out is described below. 
 
@@ -46,7 +48,7 @@ chakra                     planck                     roswell
 🍺  /usr/local/Cellar/librtlsdr/0.5.3: 18 files, 327KB
 ```
 
-* As the final step `pip install pyrtlsdr`:
+As the final step `pip install pyrtlsdr`:
 
 ```bash
 Marks-MacBook-Pro:MacOS wickert$ pip install pyrtlsdr
@@ -56,9 +58,24 @@ Installing collected packages: pyrtlsdr
 Successfully installed pyrtlsdr-0.2.4
 ```
 
-### Testing the Install with and without the RTL-SDR Dongle
+**Note**: The installation also sets up a path to the drivers so you can access the utilities from and any location, and the `pyrtlsdr` can access the libraries accordingly.
 
-There are a number of command line utilities that are part of the RTL-SDR driver set, common to all platforms. One such utility is `rtl_eeprom` which reads registers in the dongle. There is not too much to do with out the dongle present, but some encouragement is the following:
+### Testing the Install with/without the RTL-SDR Dongle
+
+There are a number of command line utilities that are part of the RTL-SDR driver set, common to all platforms.
+
+```bash
+mwickert@ubuntu:~/RTLSDR/rtl-sdr/build/src$ ls -l
+-rwxrwxr-x  1 mwickert mwickert  29024 May 23 23:00 rtl_adsb
+-rwxrwxr-x  1 mwickert mwickert  22288 May 23 23:00 rtl_eeprom
+-rwxrwxr-x  1 mwickert mwickert  47696 May 23 23:00 rtl_fm
+-rwxrwxr-x  1 mwickert mwickert  42224 May 23 23:00 rtl_power
+-rwxrwxr-x  1 mwickert mwickert  23608 May 23 23:00 rtl_sdr
+-rwxrwxr-x  1 mwickert mwickert  29744 May 23 23:00 rtl_tcp
+-rwxrwxr-x  1 mwickert mwickert  24160 May 23 23:00 rtl_test
+```
+
+In particular `rtl_eeprom` reads registers in the dongle. To explore any of these utilities type `util_name -h` at the command line. Usage examples for some of them can be found at (http://osmocom.org/projects/sdr/wiki/rtl-sdr) . I use this below to see if all is well when the dongle is present. There is not too much to do without the dongle present, but some encouragement is the following:
 
 ```bash
 Marks-MacBook-Pro:~ wickert$ rtl_eeprom
@@ -88,6 +105,10 @@ Remote wakeup enabled:	no
 __________________________________________
 ```
 
+### Capture Test
+
+Once you have a RTL-SDR dongle available you can perform a sample capture using the code found in the Jupyter notebook `RTL-SDR_Test.ipynb` which is located in the tutorial repo folder `hardware_configure`.
+
 ### Setting Up a GUI Receiver App (optional)
 
 After setting up the drivers, you optionally can install an SDR receiver application known as [GQRX](http://gqrx.dk) (similar to [SDR#](http://airspy.com/) for Windows). See for example (http://www.rtl-sdr.com/installing-gqrx-on-osx-el-capitan/). Below is a screen-shot of the application running on macOS. If you purchase your own dongle feel free to start playing with this app before the tutorial. In the tutorial you will be working with the signal samples output from the device 
@@ -102,44 +123,4 @@ To get started with analog I/O I like *Pyaudio*, which provides Python bindings 
 
 ### Test the Installation
 
-Play a wave file using a callback function:
-
-```python
-"""PyAudio Example: Play a wave file (callback version)"""
-
-import pyaudio
-import wave
-import time
-import sys
-
-if len(sys.argv) < 2:
-    print("Plays a wave file.\n\nUsage: %s filename.wav" % sys.argv[0])
-    sys.exit(-1)
-
-wf = wave.open(sys.argv[1], 'rb')
-
-p = pyaudio.PyAudio()
-
-def callback(in_data, frame_count, time_info, status):
-    data = wf.readframes(frame_count)
-    return (data, pyaudio.paContinue)
-
-stream = p.open(format=p.get_format_from_width(wf.getsampwidth()),
-                channels=wf.getnchannels(),
-                rate=wf.getframerate(),
-                output=True,
-                stream_callback=callback)
-
-stream.start_stream()
-
-while stream.is_active():
-    time.sleep(0.1)
-
-stream.stop_stream()
-stream.close()
-wf.close()
-
-p.terminate()
-```
-
-You should hear the file playing through your speakers or headphones.
+When installation is complete you can run code samples found in the Jupyter notebook `Pyaudio_Test.ipynb` which is located in the tutorial repo folder `hardware_configure`. You will be able hear sounds playing through your speakers or headphones.
