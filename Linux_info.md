@@ -124,7 +124,7 @@ After setting up the drivers, you optionally can install an SDR receiver applica
 
 Audio I/O is another avenue for hardware interfacing between your PC and the signal processing capabilities of Python. Pure audio I/O is of interest unto itself, but you can also thing of streaming audio out of your PC as the back-end to streaming radio signals in via the RTL-SDR. The intent of the tutorial is to focus on processing signal captures made from the RTL-SDR. Setting up a real-time stream from the radio input the audio output is the ultimate challenge, and something that I have been contemplating, but do not have a polished solution for just yet. The speed limitations of Python means that the Python code that sits between the input and output be very lean and efficient, and requires the use of call-backs and buffer management.
 
-To get started with analog I/O I like *Pyaudio*, which provides Python bindings to the well established cross-platform C/C++ library [PortAudio](http://www.portaudio.com/). PortAudio is used in many of the RTL-SDR apps that you can read about on the Web. For macOS follow the instructions found on the [Pyaudio project Web Site](https://people.csail.mit.edu/hubert/pyaudio/), which is summaried in two steps: `brew install portaudio`, then `pip install pyaudio`.
+To get started with analog I/O I like *Pyaudio*, which provides Python bindings to the well established cross-platform C/C++ library [PortAudio](http://www.portaudio.com/). PortAudio is used in many of the RTL-SDR apps that you can read about on the Web. For Linux follow the instructions found on the [Pyaudio project Web Site](https://people.csail.mit.edu/hubert/pyaudio/). 
 
 ### Test the Installation
 
