@@ -7,6 +7,8 @@ Both of these devices involve a combination of Python packages installed using P
 
 The three links below take you to the set-up instructions for each OS. Understand that files of captured audio and radio signals are provided in the tutorial repo contents, so interfacing to hardware is not 100% required in order to play with the design and analysis tools of scikit-dsp-comm during this tutorial.
 
+Note as of Summer 2019 the Windows instructions for Python 3.7x have been modified slightly. This fix also assumes you are using `Anaconda`.
+
 ### [Windows Set-up](Windows_info)
 ### [macOS Set-up](macOS_info)
 ### [Linux Set-up](Linux_info)

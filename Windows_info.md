@@ -122,6 +122,9 @@ Audio I/O is another avenue for hardware interfacing between your PC and the sig
 
 To get started with analog I/O I like *Pyaudio*, which provides Python bindings to the well established cross-platform C/C++ library [PortAudio](http://www.portaudio.com/). PortAudio is used in many of the RTL-SDR apps that you can read about on the Web. For Windows follow the instructions found on the [Pyaudio project Web Site](https://people.csail.mit.edu/hubert/pyaudio/), which is summarized in one step: `pip install pyaudio`.
 
+* With the release of Python 3.7x, the compiler used for Python has changed and as of Spring 2019 pip does not have *wheels* (whl) files available. The best approach I have found (assuming you use conda) is to install `pyaudio` using `conda install pyaudio`
+* At this point you can go on to pip install scikit-dsp-comm as an editable install, i.e., `pip install -e .[helpers]`
+
 ### Test the Installation
 
 When installation is complete you can run code samples found in the Jupyter notebook `Pyaudio_Test.ipynb` which is located in the tutorial repo folder `hardware_configure`. You will be able hear sounds playing through your speakers or headphones.
